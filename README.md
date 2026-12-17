@@ -27,13 +27,14 @@ Dans le fichier `/calendar/deployment/calendar/conf.json.template` :
 Déclarer l'application dans la liste :
 <pre>
 {
-  "name": "net.atos~calendar~0.2.0",
+      "name": "net.atos~calendar~${calendarVersion}",
       "config": {
         "main" : "net.atos.entng.calendar.Calendar",
         "port" : 8098,
         "app-name" : "Calendar",
         "app-address" : "/calendar",
         "app-icon" : "calendar-large",
+        "app-type" : "END_USER",
         "host": "${host}",
         "ssl" : $ssl,
         "userbook-host": "${host}",
@@ -41,32 +42,30 @@ Déclarer l'application dans la liste :
         "app-registry.port" : 8012,
         "mode" : "${mode}",
         "entcore.port" : 8009,
-        "enable-rbs": ${enableRbs}
+        "enable-rbs": ${enableRbs},
         "enable-zimbra": ${enableZimbra},
         "enableReminder": ${enableCalendarReminder},
         "calendarSyncTTL": ${calendarSyncTTL},
-        "calendarReminderCron": ${calendarReminderCron}
-     }
+        "calendarReminderCron": "${calendarReminderCron}"
+      }
 }
 </pre>
 
-Dans le conf.properties du springboard, déclarer la variable suivante :
+Dans le `conf.properties` du springboard, déclarer les variables suivantes :
 <pre>
-    "enable-rbs": ${enableRbs}, // => remplacer par true si accès à RBS
-    "enable-zimbra": ${enableZimbra}, // => remplacer par true si utilisation de Zimbra
-    "calendarSyncTTL": ${calendarSyncTTL}, // => mettre 3600 (valeur par défaut)
-    "enableReminder": ${enableCalendarReminder}, // => mettre "true" pour mettre en place le système de rappel
-    "calendarReminderCron": ${calendarReminderCron}, // => mettre "0 */1 * * * ? *" (chaque minute, par défaut) 
-        pour définir la fréquence du cron
+# true si RBS est déployé
+enableRbs=false
+# true si Zimbra est utilisé
+enableZimbra=false
+# durée de validité de la synchronisation, en secondes
+calendarSyncTTL=3600
+# true pour activer les rappels
+enableCalendarReminder=false
+# fréquence du cron des rappels (ici chaque minute)
+calendarReminderCron=0 */1 * * * ? *
 </pre>
 
-Associer une route d'entée à la configuration du module proxy intégré (`"name": "net.atos~calendar~0.2.0"`) :
-<pre>
-	{
-		"location": "/calendar",
-		"proxy_pass": "http://localhost:8098"
-	}
-</pre>
+Il n'y a plus de route à déclarer : dans le springboard, Traefik envoie `/calendar` au module, que vertx-service-launcher enregistre automatiquement (préfixe tiré de `path-prefix`, ou à défaut du nom de la classe `main` en minuscules).
 
 # Présentation du module
 
