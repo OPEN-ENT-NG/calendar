@@ -28,11 +28,11 @@
     "node": "16.x || 22"
   },
   "dependencies": {
-    "entcore": "dev",
+    "entcore": "npm:@edifice.io/infra-front@dev",
     "@types/core-js": "0.9.42",
     "awesome-typescript-loader": "3.2.1",
     "core-js": "2.4.1",
-    "entcore-toolkit": "dev",
+    "entcore-toolkit": "npm:@edifice.io/toolkit@dev",
     "merge2": "1.1.0",
     "ts-loader": "3.2.0",
     "typescript": "4.8.3",
@@ -52,7 +52,7 @@
     "ts-jest": "26.4.2",
     "@mdi/font": "6.5.95",
     "sass": "1.49.9",
-    "entcore-css-lib": "npm:ode-csslib@4.2.3",
+    "entcore-css-lib": "npm:@edifice.io/csslib@4.2.3",
     "underscore": "1.8.3",
     "vite": "^5.4.6"
   }
