@@ -117,6 +117,7 @@ public class Field {
     public static final String DELETE_BOOKINGS = "delete-bookings";
     public static final String DELETE_BOOKING_RIGHTS = "delete-booking-rights";
     public static final String DELETEBOOKINGS = "deleteBookings";
+    public static final String DELETEALLRECURRENCE = "deleteAllRecurrence";
     public static final String ISOWNER = "isOwner";
 
     //Event Bus

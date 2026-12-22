@@ -151,6 +151,108 @@ public class EventServiceMongoImplTest {
         eventService.deleteByCalendarId(CALENDAR_ID);
     }
 
+    /**
+     * ORGA-324: deleting an occurrence of a recurrent event must only target this event,
+     * never the other occurrences sharing the same parentId.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    public void testDelete_Should_ONLY_target_the_given_event(TestContext ctx) {
+        Async async = ctx.async();
+        final String EVENT_ID = "e1";
+        Message<JsonObject> okReply = Mockito.mock(Message.class);
+        Mockito.when(okReply.body()).thenReturn(new JsonObject().put(Field.STATUS, Field.OK));
+
+        // Step 1: the calendar is pulled from this event only
+        Mockito.doAnswer(invocation -> {
+            ctx.assertEquals(Calendar.CALENDAR_EVENT_COLLECTION, invocation.getArgument(0));
+            ctx.assertEquals(new JsonObject().put(Field._ID, EVENT_ID), invocation.getArgument(1));
+            ctx.assertEquals(new JsonObject().put("$pull", new JsonObject().put(Field.CALENDAR, CALENDAR_ID)),
+                    invocation.getArgument(2));
+            ctx.assertFalse(invocation.getArgument(4), "update must not be multi");
+            ((Handler<Message<JsonObject>>) invocation.getArgument(5)).handle(okReply);
+            return null;
+        }).when(mongo).update(Mockito.anyString(), Mockito.any(JsonObject.class), Mockito.any(JsonObject.class),
+                Mockito.anyBoolean(), Mockito.anyBoolean(), Mockito.any(Handler.class));
+
+        // Step 2: this event is deleted only if it no longer belongs to any calendar
+        Mockito.doAnswer(invocation -> {
+            ctx.assertEquals(Calendar.CALENDAR_EVENT_COLLECTION, invocation.getArgument(0));
+            ctx.assertEquals(new JsonObject()
+                            .put(Field._ID, EVENT_ID)
+                            .put(Field.CALENDAR, new JsonObject().put("$size", 0)),
+                    invocation.getArgument(1));
+            ((Handler<Message<JsonObject>>) invocation.getArgument(2)).handle(okReply);
+            return null;
+        }).when(mongo).delete(Mockito.anyString(), Mockito.any(JsonObject.class), Mockito.any(Handler.class));
+
+        eventService.delete(CALENDAR_ID, EVENT_ID, user(), either -> {
+            ctx.assertTrue(either.isRight());
+            Mockito.verify(mongo, Mockito.never()).findOne(Mockito.anyString(), Mockito.any(JsonObject.class),
+                    Mockito.any(JsonObject.class), Mockito.any(Handler.class));
+            async.complete();
+        });
+        async.await(10000);
+    }
+
+    /**
+     * ORGA-324: "delete all recurrence" must target every occurrence sharing the parentId,
+     * including those the client has not loaded.
+     */
+    @Test
+    public void testDelete_With_deleteAllRecurrence_Should_target_the_whole_recurrence(TestContext ctx) {
+        assertDeleteTargets(ctx, "p1", true, new JsonObject().put(Field.PARENTID, "p1"));
+    }
+
+    /**
+     * ORGA-324: a detached occurrence stores parentId as false, it must be deleted alone.
+     */
+    @Test
+    public void testDelete_With_deleteAllRecurrence_On_detached_occurrence_Should_ONLY_target_the_given_event(TestContext ctx) {
+        assertDeleteTargets(ctx, false, false, new JsonObject().put(Field._ID, "e1"));
+    }
+
+    @SuppressWarnings("unchecked")
+    private void assertDeleteTargets(TestContext ctx, Object storedParentId, boolean expectedMulti, JsonObject expectedTarget) {
+        Async async = ctx.async();
+        final String EVENT_ID = "e1";
+        Message<JsonObject> okReply = Mockito.mock(Message.class);
+        Mockito.when(okReply.body()).thenReturn(new JsonObject().put(Field.STATUS, Field.OK));
+        Message<JsonObject> findReply = Mockito.mock(Message.class);
+        Mockito.when(findReply.body()).thenReturn(new JsonObject().put(Field.STATUS, Field.OK)
+                .put("result", new JsonObject().put(Field._ID, EVENT_ID).put(Field.PARENTID, storedParentId)));
+
+        Mockito.doAnswer(invocation -> {
+            ctx.assertEquals(new JsonObject().put(Field._ID, EVENT_ID), invocation.getArgument(1));
+            ((Handler<Message<JsonObject>>) invocation.getArgument(3)).handle(findReply);
+            return null;
+        }).when(mongo).findOne(Mockito.anyString(), Mockito.any(JsonObject.class), Mockito.any(JsonObject.class),
+                Mockito.any(Handler.class));
+
+        Mockito.doAnswer(invocation -> {
+            ctx.assertEquals(expectedTarget, invocation.getArgument(1));
+            ctx.assertEquals(new JsonObject().put("$pull", new JsonObject().put(Field.CALENDAR, CALENDAR_ID)),
+                    invocation.getArgument(2));
+            ctx.assertEquals(expectedMulti, invocation.getArgument(4));
+            ((Handler<Message<JsonObject>>) invocation.getArgument(5)).handle(okReply);
+            return null;
+        }).when(mongo).update(Mockito.anyString(), Mockito.any(JsonObject.class), Mockito.any(JsonObject.class),
+                Mockito.anyBoolean(), Mockito.anyBoolean(), Mockito.any(Handler.class));
+
+        Mockito.doAnswer(invocation -> {
+            ctx.assertEquals(expectedTarget.copy().put(Field.CALENDAR, new JsonObject().put("$size", 0)),
+                    invocation.getArgument(1));
+            ((Handler<Message<JsonObject>>) invocation.getArgument(2)).handle(okReply);
+            return null;
+        }).when(mongo).delete(Mockito.anyString(), Mockito.any(JsonObject.class), Mockito.any(Handler.class));
+
+        eventService.delete(CALENDAR_ID, EVENT_ID, true, user(), either -> {
+            ctx.assertTrue(either.isRight());
+            async.complete();
+        });
+        async.await(10000);
+    }
+
     @Test
     public void testListUpcomingEvents_Should_fetch_the_owners_of_the_given_calendars(TestContext ctx) {
         Async async = ctx.async();

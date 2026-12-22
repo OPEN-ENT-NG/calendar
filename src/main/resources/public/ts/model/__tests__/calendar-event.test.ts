@@ -25,4 +25,14 @@ describe('CalendarEvent', () => {
         expect(http.delete).toHaveBeenCalledWith('/calendar/' + calendarEvent.calendar[0]._id + '/event/' + calendarEvent._id);
     });
 
+    it('should ask the backend to delete the whole recurrence when deleteAllRecurrence is true', () => {
+        calendarEvent._id = '_id';
+        calendarEvent.calendar = [Object.create({}, {'_id': {value: '_id'}})];
+        calendarEvent.deleteAllBookings = true;
+        (http.delete as jest.Mock).mockImplementationOnce(() => Promise.resolve({}));
+        calendarEvent.delete(undefined, true);
+        expect(http.delete).toHaveBeenCalledWith('/calendar/_id/event/_id?deleteBookings=true&deleteAllRecurrence=true');
+        calendarEvent.deleteAllBookings = undefined;
+    });
+
 });

@@ -72,6 +72,17 @@ public interface EventServiceMongo {
 
     Future<JsonObject> delete(String calendarId, String eventId, UserInfos user);
 
+    /**
+     * Delete an event from a calendar.
+     *
+     * @param deleteAllRecurrence when true and the event belongs to a recurrence, every occurrence
+     *                            sharing its parentId is removed from the calendar (including occurrences
+     *                            not loaded by the client); otherwise only the given event is targeted
+     */
+    void delete(String calendarId, String eventId, boolean deleteAllRecurrence, UserInfos user, Handler<Either<String, JsonObject>> handler);
+
+    Future<JsonObject> delete(String calendarId, String eventId, boolean deleteAllRecurrence, UserInfos user);
+
     Future<Void> deleteDatesAfterComparisonDate(String calendarId, String comparisonDate);
 
     /**

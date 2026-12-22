@@ -374,119 +374,95 @@ public class EventServiceMongoImpl extends MongoDbCrudService implements EventSe
     }
 
     /**
-     * Get the parentId of an event for recurrence handling.
-     * If the event is recurrent, returns its parentId.
-     * If the event is the parent itself (parentId equals _id), returns the _id.
-     * If the event is not recurrent, returns null.
+     * Get the parentId of a recurrent event.
+     * A detached occurrence stores parentId as false: only a non-empty String is a real parentId.
      *
      * @param eventId the event id
-     * @return Future containing the parentId, or null if not recurrent
+     * @return Future containing the parentId, or null if the event is not part of a recurrence
      */
-    private Future<String> getParentId(String eventId) {
+    private Future<String> getRecurrenceParentId(String eventId) {
         Promise<String> promise = Promise.promise();
 
         JsonObject query = new JsonObject().put(Field._ID, eventId);
-        JsonObject projection = new JsonObject()
-                .put(Field._ID, 1)
-                .put(Field.PARENTID, 1);
+        JsonObject projection = new JsonObject().put(Field.PARENTID, 1);
 
         mongo.findOne(this.collection, query, projection, result -> {
-            if (result.body() == null || result.body().isEmpty()) {
-                promise.complete(null);
-            } else {
-                JsonObject event = result.body().getJsonObject("result", new JsonObject());
-                String parentId = event.getString(Field.PARENTID, null);
-                promise.complete(parentId);
-            }
+            JsonObject event = result.body() == null ? null : result.body().getJsonObject("result");
+            Object parentId = event == null ? null : event.getValue(Field.PARENTID);
+            promise.complete(parentId instanceof String && !((String) parentId).isEmpty() ? (String) parentId : null);
         });
 
         return promise.future();
     }
 
+    @Override
+    public void delete(String calendarId, String eventId, UserInfos user, Handler<Either<String, JsonObject>> handler) {
+        delete(calendarId, eventId, false, user, handler);
+    }
+
     /**
-     * Delete an event from a calendar. For recurrent events, this will remove the calendarId
-     * from all occurrences sharing the same parentId.
-     * Events that become orphaned (empty calendar array) are deleted.
+     * Delete an event from a calendar: the calendarId is removed from the targeted event(s),
+     * then the targeted events that no longer belong to any calendar are deleted.
+     * Only the given event is targeted, unless deleteAllRecurrence is true and the event is part of a
+     * recurrence: then every occurrence sharing its parentId is targeted (the client only knows
+     * the occurrences of the displayed period).
      *
      * @param calendarId calendar id to remove from the event(s)
      * @param eventId the event id
+     * @param deleteAllRecurrence true to target every occurrence of the event's recurrence
      * @param user the user performing the action
      * @param handler the result handler
      */
     @Override
-    public void delete(String calendarId, String eventId, UserInfos user, Handler<Either<String, JsonObject>> handler) {
-        getParentId(eventId)
-                .onSuccess(parentId -> {
-                    // Build the query: if recurrent, target all events with same parentId, otherwise just this event
-                    JsonObject pullQuery;
-                    if (parentId != null && !parentId.isEmpty()) {
-                        // Recurrent event: pull calendarId from all occurrences
-                        pullQuery = new JsonObject().put(Field.PARENTID, parentId);
-                        log.info(String.format("[Calendar@%s::delete] Recurrent event detected, removing calendar %s from all occurrences with parentId %s",
-                                this.getClass().getSimpleName(), calendarId, parentId));
-                    } else {
-                        // Non-recurrent event: pull calendarId from this event only
-                        pullQuery = new JsonObject().put(Field._ID, eventId);
-                        log.info(String.format("[Calendar@%s::delete] Non-recurrent event, removing calendar %s from event %s",
-                                this.getClass().getSimpleName(), calendarId, eventId));
-                    }
+    public void delete(String calendarId, String eventId, boolean deleteAllRecurrence, UserInfos user,
+                       Handler<Either<String, JsonObject>> handler) {
+        Future<String> parentIdFuture = deleteAllRecurrence ? getRecurrenceParentId(eventId) : Future.succeededFuture(null);
 
-                    // Step 1: Pull calendarId from the event(s)
-                    JsonObject pullUpdate = new JsonObject()
-                            .put("$pull", new JsonObject().put(Field.CALENDAR, calendarId));
+        parentIdFuture.onSuccess(parentId -> {
+            boolean wholeRecurrence = parentId != null;
+            JsonObject target = wholeRecurrence ? new JsonObject().put(Field.PARENTID, parentId)
+                    : new JsonObject().put(Field._ID, eventId);
 
-                    mongo.update(this.collection, pullQuery, pullUpdate, false, true, pullResult -> {
-                        if (pullResult.body() == null || "error".equals(pullResult.body().getString("status"))) {
-                            String errMessage = String.format("[Calendar@%s::delete] Error removing calendar from event(s): %s",
-                                    this.getClass().getSimpleName(), pullResult.body());
-                            log.error(errMessage);
-                            handler.handle(new Either.Left<>(errMessage));
-                            return;
-                        }
+            // Step 1: Pull calendarId from the targeted event(s)
+            JsonObject pullUpdate = new JsonObject()
+                    .put("$pull", new JsonObject().put(Field.CALENDAR, calendarId));
 
-                        log.info(String.format("[Calendar@%s::delete] Calendar removed from event(s), now cleaning orphaned events",
-                                this.getClass().getSimpleName()));
-
-                        // Step 2: Delete orphaned events (empty calendar array)
-                        JsonObject deleteQuery;
-                        if (parentId != null && !parentId.isEmpty()) {
-                            // Delete orphaned events from this recurrence
-                            deleteQuery = new JsonObject()
-                                    .put(Field.PARENTID, parentId)
-                                    .put(Field.CALENDAR, new JsonObject().put("$size", 0));
-                        } else {
-                            // Delete this specific event if orphaned
-                            deleteQuery = new JsonObject()
-                                    .put(Field._ID, eventId)
-                                    .put(Field.CALENDAR, new JsonObject().put("$size", 0));
-                        }
-
-                        mongo.delete(this.collection, deleteQuery, deleteResult -> {
-                            if (deleteResult.body() == null || "error".equals(deleteResult.body().getString("status"))) {
-                                String errMessage = String.format("[Calendar@%s::delete] Error deleting orphaned event(s): %s",
-                                        this.getClass().getSimpleName(), deleteResult.body());
-                                log.error(errMessage);
-                                handler.handle(new Either.Left<>(errMessage));
-                                return;
-                            }
-
-                            log.info(String.format("[Calendar@%s::delete] Event deletion completed successfully",
-                                    this.getClass().getSimpleName()));
-                            handler.handle(new Either.Right<>(new JsonObject().put("status", "ok")));
-                        });
-                    });
-                })
-                .onFailure(err -> {
-                    String errMessage = String.format("[Calendar@%s::delete] Error getting parentId for event %s: %s",
-                            this.getClass().getSimpleName(), eventId, err.getMessage());
+            mongo.update(this.collection, target.copy(), pullUpdate, false, wholeRecurrence, pullResult -> {
+                if (pullResult.body() == null || "error".equals(pullResult.body().getString("status"))) {
+                    String errMessage = String.format("[Calendar@%s::delete] Error removing calendar %s from %s: %s",
+                            this.getClass().getSimpleName(), calendarId, target, pullResult.body());
                     log.error(errMessage);
                     handler.handle(new Either.Left<>(errMessage));
+                    return;
+                }
+
+                // Step 2: Delete the targeted event(s) that are orphaned (empty calendar array)
+                JsonObject deleteQuery = target.copy()
+                        .put(Field.CALENDAR, new JsonObject().put("$size", 0));
+
+                mongo.delete(this.collection, deleteQuery, deleteResult -> {
+                    if (deleteResult.body() == null || "error".equals(deleteResult.body().getString("status"))) {
+                        String errMessage = String.format("[Calendar@%s::delete] Error deleting orphaned event(s) %s: %s",
+                                this.getClass().getSimpleName(), target, deleteResult.body());
+                        log.error(errMessage);
+                        handler.handle(new Either.Left<>(errMessage));
+                        return;
+                    }
+                    handler.handle(new Either.Right<>(new JsonObject().put("status", "ok")));
                 });
+            });
+        });
     }
 
+    @Override
     public Future<JsonObject> delete(String calendarId, String eventId, UserInfos user) {
+        return delete(calendarId, eventId, false, user);
+    }
+
+    @Override
+    public Future<JsonObject> delete(String calendarId, String eventId, boolean deleteAllRecurrence, UserInfos user) {
         Promise<JsonObject> promise = Promise.promise();
-        delete(calendarId, eventId, user, FutureHelper.handlerJsonObject(promise));
+        delete(calendarId, eventId, deleteAllRecurrence, user, FutureHelper.handlerJsonObject(promise));
         return promise.future();
     }
 

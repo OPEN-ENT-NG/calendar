@@ -942,9 +942,20 @@ export const calendarController = ng.controller('CalendarController',
                 $scope.display.confirmDeleteCalendarEvent = false;
             };
 
+            /**
+             * True when the user asked to delete the whole recurrence this event belongs to.
+             * The flag is set on the opened event ($scope.calendarEvent), not on the selected occurrences.
+             */
+            const isDeleteAllRecurrence = (event: CalendarEvent): boolean => {
+                if (!event.parentId) return false;
+                if (event.deleteAllRecurrence) return true;
+                return !!($scope.calendarEvent && $scope.calendarEvent.deleteAllRecurrence
+                    && $scope.calendarEvent.parentId === event.parentId);
+            };
+
             $scope.deleteCalendarEvent = async (event: CalendarEvent): Promise<void> => {
                 try {
-                    await event.delete();
+                    await event.delete(undefined, isDeleteAllRecurrence(event));
                 } catch (err) {
                     let error: HttpResponse = err.response;
                     if (error.status === 400 && event.deleteAllBookings
