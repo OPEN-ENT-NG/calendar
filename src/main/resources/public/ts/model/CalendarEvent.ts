@@ -109,8 +109,9 @@ export class CalendarEvent implements Selectable, Shareable{
        await http.post('/calendar/' + this.calendar[0]._id + '/event/' + this._id + "/updateAll", this.toJSON());
     };
 
-    async delete(isExternal?: boolean) {
-        await calendarEventService.deleteCalendarEventAndBookings(this.calendar[0]._id, this._id, this.deleteAllBookings, isExternal);
+    async delete(isExternal?: boolean, deleteAllRecurrence?: boolean) {
+        await calendarEventService.deleteCalendarEventAndBookings(this.calendar[0]._id, this._id, this.deleteAllBookings,
+            isExternal, deleteAllRecurrence);
     };
 
     editDateBeforeSend(isNewEvent){

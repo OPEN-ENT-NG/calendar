@@ -435,6 +435,7 @@ public class EventHelper extends MongoDbControllerHelper {
             final String calendarId = request.params().get(CALENDAR_ID_PARAMETER);
             final String eventId = request.params().get(EVENT_ID_PARAMETER);
             final Boolean deleteBookings = Boolean.parseBoolean(request.params().get(Field.DELETEBOOKINGS));
+            final boolean deleteAllRecurrence = Boolean.parseBoolean(request.params().get(Field.DELETEALLRECURRENCE));
             final Boolean authorizeExternalCalendarEventsDelete = Boolean.parseBoolean(request.params().get(Field.URL));
 
             isExternalCalendarEventImmutable(eventId, authorizeExternalCalendarEventsDelete)
@@ -444,7 +445,7 @@ public class EventHelper extends MongoDbControllerHelper {
                                     : Future.succeededFuture(new JsonObject());
 
                             getCalendarEventInfos
-                                    .compose(event -> eventService.delete(calendarId, eventId, user))
+                                    .compose(event -> eventService.delete(calendarId, eventId, deleteAllRecurrence, user))
                                     .compose(res -> reminderHelper.remindersEventFormActions(Actions.DELETE_ALL_EVENT_REMINDERS, eventId))
                                     .compose(result -> {
                                         if (!getCalendarEventInfos.result().isEmpty()) {
