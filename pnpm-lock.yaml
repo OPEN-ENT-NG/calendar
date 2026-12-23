@@ -21,11 +21,11 @@ importers:
         specifier: 2.4.1
         version: 2.4.1
       entcore:
-        specifier: dev
-        version: 4.8.19-dev.202609031552(lodash@4.17.23)
+        specifier: npm:@edifice.io/infra-front@dev
+        version: '@edifice.io/infra-front@4.8.23-dev.202612151033'
       entcore-toolkit:
-        specifier: 2.0.0-dev.2
-        version: 2.0.0-dev.2(typescript@4.8.3)
+        specifier: npm:@edifice.io/toolkit@dev
+        version: '@edifice.io/toolkit@2.0.0-dev.7(typescript@4.8.3)'
       file-saver:
         specifier: 2.0.1
         version: 2.0.1
@@ -67,8 +67,8 @@ importers:
         specifier: 1.8.2
         version: 1.8.2
       entcore-css-lib:
-        specifier: npm:ode-csslib@4.2.3
-        version: ode-csslib@4.2.3
+        specifier: npm:@edifice.io/csslib@4.2.3
+        version: '@edifice.io/csslib@4.2.3'
       jest:
         specifier: 26.6.3
         version: 26.6.3
@@ -247,6 +247,17 @@ packages:
     resolution: {integrity: sha512-v9kIhKwjeZThiWrLmj0y17CWoyddASLj9O2yvbZkbvw/N3rWOYy9zkV66ursAoVr0mV15bL8g0c4QZUE6cdDoQ==}
     engines: {node: '>=0.1.95'}
     hasBin: true
+
+  '@edifice.io/csslib@4.2.3':
+    resolution: {integrity: sha512-xr/qc83wWa2Q9M4Qy3JqMFhX/fl5mMHiuMYuxGrh4iQNbw7VAXKwE0irzg6MiS9rP8bhwjKOkud6b0AkTcJyzw==}
+
+  '@edifice.io/infra-front@4.8.23-dev.202612151033':
+    resolution: {integrity: sha512-vLyUhF4zAka4jqeGqEMKcI0BluIGFQJphxjq6HSmROW1F3cJiHzT57aH+xtQbGvOIMh07PpJef4Xjdl5VMB5Og==}
+
+  '@edifice.io/toolkit@2.0.0-dev.7':
+    resolution: {integrity: sha512-hBl1PJ8RGHch7K3+ZpSK8zNlCNcs1fOoOFvYZ/ylQwFXRivIjLkoNnqABAchHZSrjWLTXz0FgIJ99Rl1e3uNmw==}
+    peerDependencies:
+      typescript: '>=2.0.0'
 
   '@esbuild/aix-ppc64@0.21.5':
     resolution: {integrity: sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==}
@@ -1200,6 +1211,7 @@ packages:
   clone-buffer@1.0.0:
     resolution: {integrity: sha512-KLLTJWrvwIP+OPfMn0x2PheDEP20RPUcGXj/ERegTgdmPEZylALQldygiqrPPu8P45uNuPs7ckmReLY6v/iA5g==}
     engines: {node: '>= 0.10'}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   clone-stats@0.0.1:
     resolution: {integrity: sha512-dhUqc57gSMCo6TX85FLfe51eC/s+Im2MLkAgJwfaRRexR2tA4dd3eLEW4L6efzHc2iNorrRRXITifnDLlRrhaA==}
@@ -1475,6 +1487,7 @@ packages:
   default-resolution@2.0.0:
     resolution: {integrity: sha512-2xaP6GiwVwOEbXCGoJ4ufgC76m8cj805jrghScewJC2ZDsb9U0b4BIrba+xt/Uytyd0HvQ6+WymSRTfnYj59GQ==}
     engines: {node: '>= 0.10'}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   define-data-property@1.1.4:
     resolution: {integrity: sha512-rBMvIzlpA8v6E+SJZoo++HAYqsLrkg7MSfIinMPFhmkorw7X+dOXVJQs+QT69zGkzMyfDnIMN2Wid1+NbL3T+A==}
@@ -1583,25 +1596,9 @@ packages:
     resolution: {integrity: sha512-ZaAux1rigq1e2nQrztHn4h2ugvpzZxs64qneNah+8Mh/K0CRqJFJc+UoXnUsq+1yX+DmQFPPdVqboKAJ89e0Iw==}
     engines: {node: '>=4.3.0 <5.0.0 || >=5.10'}
 
-  entcore-generic-icons@https://codeload.github.com/edificeio/generic-icons/tar.gz/960f4af943706812f9ebae81a39b7f521bb2fc3b:
-    resolution: {tarball: https://codeload.github.com/edificeio/generic-icons/tar.gz/960f4af943706812f9ebae81a39b7f521bb2fc3b}
+  entcore-generic-icons@https://codeload.github.com/edificeio/generic-icons/tar.gz/2abd5acd02bf54bbbaccf2c84bf9671c0132e60a:
+    resolution: {tarball: https://codeload.github.com/edificeio/generic-icons/tar.gz/2abd5acd02bf54bbbaccf2c84bf9671c0132e60a}
     version: 1.5.1
-
-  entcore-toolkit@1.0.1:
-    resolution: {integrity: sha512-pCFNPmfSvkmUgF+jzIl8t9c2kIjRXAdmkvk48/IxQBTdumxPl3ONR6DVHXDY1z9eNxjoE9mr4fPTLCotrhTNZA==}
-    peerDependencies:
-      axios: ^0.15.2
-      core-js: 2.4.1
-      lodash: ^4.17.1
-      typescript: 2.1.1
-
-  entcore-toolkit@2.0.0-dev.2:
-    resolution: {integrity: sha512-Y9WHiTDyOOlt3+fvLHCaaxC5yEk9lbqupsrJQCXorBj10roJNlL051JAXQjl8VZvE95Rz/qMjQe2ew3tKiJxRw==}
-    peerDependencies:
-      typescript: 4.6.4
-
-  entcore@4.8.19-dev.202609031552:
-    resolution: {integrity: sha512-HHWeF5RUm4LvBqazPKMYmJRu4faP1W94GoW7zVK/eUO4DfbbcYQzWkllBTXp2GRAwvNiPj16sLiZMvUzaRtC/A==}
 
   errno@0.1.8:
     resolution: {integrity: sha512-dJ6oBr5SQ1VSd9qkk7ByRgb/1SH4JZjCHSW/mr63/QcXO9zLVxvJ6Oy13nio03rxpSnVDDjFor75SjVeZWPW/A==}
@@ -3145,9 +3142,6 @@ packages:
     resolution: {integrity: sha512-naLhxxpUESbNkRqc35oQ2scZSJueHGQNUfMW/0U37IgN6tE2dgDWg3whf+NEliy3F/QysrO48XKUz/nGPe+AQw==}
     engines: {node: '>=0.10.0'}
 
-  ode-csslib@4.2.3:
-    resolution: {integrity: sha512-areaxv/V2gPoktn649QSd9PhT5/znfMlz3fK270VZEvOReE4XwSCq9KK9DhxSvPdQaFEyHdXv6DDYNv3SpzM9g==}
-
   once@1.4.0:
     resolution: {integrity: sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==}
 
@@ -3267,6 +3261,7 @@ packages:
 
   path-dirname@1.0.2:
     resolution: {integrity: sha512-ALzNPpyNq9AqXMBjeymIjFDAkAFH06mHJH/cSBHAgU0s4vfpBn6b2nf8tiRLvagKD8RbTpq2FKTBg7cl9l3c7Q==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   path-exists@2.1.0:
     resolution: {integrity: sha512-yTltuKuhtNeFJKa1PiRzfLAU5182q1y4Eb4XCJ3PBqyzEDkAZRzBrKKBct682ls9reBVHf9udYLN5Nd+K1B9BQ==}
@@ -4256,6 +4251,7 @@ packages:
 
   uuid@8.3.2:
     resolution: {integrity: sha512-+NYs2QeMWy+GWFOEm9xnn6HCDp0l7QBD7ml8zLUmJ+93Q5NF0NocErnwkTkXVFNiX3/fpC6afS8Dhb/gz7R7eg==}
+    deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
     hasBin: true
 
   v8-to-istanbul@7.1.2:
@@ -4707,6 +4703,53 @@ snapshots:
     dependencies:
       exec-sh: 0.3.6
       minimist: 1.2.8
+
+  '@edifice.io/csslib@4.2.3':
+    dependencies:
+      entcore-generic-icons: https://codeload.github.com/edificeio/generic-icons/tar.gz/2abd5acd02bf54bbbaccf2c84bf9671c0132e60a
+
+  '@edifice.io/infra-front@4.8.23-dev.202612151033':
+    dependencies:
+      angular: 1.8.3
+      angular-route: 1.8.3
+      angular-sanitize: 1.8.3
+      awesome-typescript-loader: 3.2.1
+      axios: 0.15.3
+      conventional-changelog: 3.0.6
+      conventional-changelog-cli: 2.0.12
+      core-js: 2.4.1
+      entcore-toolkit: '@edifice.io/toolkit@2.0.0-dev.7(typescript@2.4.1)'
+      gulp: 4.0.2
+      gulp-rename: 2.1.0
+      gulp-watch: 5.0.1
+      humane-js: 3.2.2
+      jquery: 3.7.1
+      meow: 8.0.0
+      merge2: 1.1.0
+      mobile-drag-drop: 2.3.0-rc.2
+      moment: 2.30.1
+      nouislider: 14.6.3
+      rxjs: 5.4.2
+      source-map-loader: 0.1.6
+      typescript: 2.4.1
+      ua-parser-js: 2.0.9
+      uglify-js: 3.19.3
+      uglifyjs-webpack-plugin: 0.4.6(webpack@3.12.0)
+      underscore: 1.8.3
+      webpack: 3.12.0
+      webpack-stream: 3.2.0
+    transitivePeerDependencies:
+      - supports-color
+      - webpack-cli
+      - webpack-command
+
+  '@edifice.io/toolkit@2.0.0-dev.7(typescript@2.4.1)':
+    dependencies:
+      typescript: 2.4.1
+
+  '@edifice.io/toolkit@2.0.0-dev.7(typescript@4.8.3)':
+    dependencies:
+      typescript: 4.8.3
 
   '@esbuild/aix-ppc64@0.21.5':
     optional: true
@@ -6249,55 +6292,7 @@ snapshots:
       object-assign: 4.1.1
       tapable: 0.2.9
 
-  entcore-generic-icons@https://codeload.github.com/edificeio/generic-icons/tar.gz/960f4af943706812f9ebae81a39b7f521bb2fc3b: {}
-
-  entcore-toolkit@1.0.1(axios@0.15.3)(core-js@2.4.1)(lodash@4.17.23)(typescript@2.4.1):
-    dependencies:
-      axios: 0.15.3
-      core-js: 2.4.1
-      lodash: 4.17.23
-      merge2: 1.1.0
-      typescript: 2.4.1
-
-  entcore-toolkit@2.0.0-dev.2(typescript@4.8.3):
-    dependencies:
-      typescript: 4.8.3
-
-  entcore@4.8.19-dev.202609031552(lodash@4.17.23):
-    dependencies:
-      angular: 1.8.3
-      angular-route: 1.8.3
-      angular-sanitize: 1.8.3
-      awesome-typescript-loader: 3.2.1
-      axios: 0.15.3
-      conventional-changelog: 3.0.6
-      conventional-changelog-cli: 2.0.12
-      core-js: 2.4.1
-      entcore-toolkit: 1.0.1(axios@0.15.3)(core-js@2.4.1)(lodash@4.17.23)(typescript@2.4.1)
-      gulp: 4.0.2
-      gulp-rename: 2.1.0
-      gulp-watch: 5.0.1
-      humane-js: 3.2.2
-      jquery: 3.7.1
-      meow: 8.0.0
-      merge2: 1.1.0
-      mobile-drag-drop: 2.3.0-rc.2
-      moment: 2.30.1
-      nouislider: 14.6.3
-      rxjs: 5.4.2
-      source-map-loader: 0.1.6
-      typescript: 2.4.1
-      ua-parser-js: 2.0.9
-      uglify-js: 3.19.3
-      uglifyjs-webpack-plugin: 0.4.6(webpack@3.12.0)
-      underscore: 1.8.3
-      webpack: 3.12.0
-      webpack-stream: 3.2.0
-    transitivePeerDependencies:
-      - lodash
-      - supports-color
-      - webpack-cli
-      - webpack-command
+  entcore-generic-icons@https://codeload.github.com/edificeio/generic-icons/tar.gz/2abd5acd02bf54bbbaccf2c84bf9671c0132e60a: {}
 
   errno@0.1.8:
     dependencies:
@@ -8447,10 +8442,6 @@ snapshots:
     dependencies:
       for-own: 1.0.0
       make-iterator: 1.0.1
-
-  ode-csslib@4.2.3:
-    dependencies:
-      entcore-generic-icons: https://codeload.github.com/edificeio/generic-icons/tar.gz/960f4af943706812f9ebae81a39b7f521bb2fc3b
 
   once@1.4.0:
     dependencies:
