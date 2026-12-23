@@ -3,7 +3,8 @@ import {http, HttpResponse} from "entcore-toolkit";
 
 export interface ICalendarEventService {
     fetchCalendarEvents(calendarId: string, startDate?: string, endDate?: string): Promise<HttpResponse>;
-    deleteCalendarEventAndBookings(calendarId: string, eventId: string, deleteAllBookings?: boolean, isExternal?: boolean): Promise<HttpResponse>;
+    deleteCalendarEventAndBookings(calendarId: string, eventId: string, deleteAllBookings?: boolean, isExternal?: boolean,
+                                   deleteAllRecurrence?: boolean): Promise<HttpResponse>;
 }
 
 export const calendarEventService: ICalendarEventService = {
@@ -15,20 +16,21 @@ export const calendarEventService: ICalendarEventService = {
         return http.get(`/calendar/${calendarId}/events${urlParam}`);
     },
 
-    async deleteCalendarEventAndBookings(calendarId: string, eventId: string, deleteAllBookings?: boolean, isExternal?: boolean): Promise<HttpResponse> {
-        let urlParam: string = '';
-        let allBookingParam: string = '';
-        let externalCalendarParam: string = '';
-        if (deleteAllBookings || isExternal) {
-            urlParam = `?`;
-        }
+    async deleteCalendarEventAndBookings(calendarId: string, eventId: string, deleteAllBookings?: boolean, isExternal?: boolean,
+                                         deleteAllRecurrence?: boolean): Promise<HttpResponse> {
+        const params: string[] = [];
         if (deleteAllBookings) {
-            allBookingParam = `&deleteBookings=${deleteAllBookings}`;
+            params.push(`deleteBookings=${deleteAllBookings}`);
         }
         if (isExternal) {
-            externalCalendarParam = `&url=${isExternal}`;
+            params.push(`url=${isExternal}`);
         }
-        return http.delete(`/calendar/${calendarId}/event/${eventId}${urlParam}${allBookingParam}${externalCalendarParam}`);
+        // Backend deletes every occurrence of the recurrence, including those not loaded in the current view
+        if (deleteAllRecurrence) {
+            params.push('deleteAllRecurrence=true');
+        }
+        const urlParam: string = params.length ? `?${params.join('&')}` : '';
+        return http.delete(`/calendar/${calendarId}/event/${eventId}${urlParam}`);
     }
 };
 
